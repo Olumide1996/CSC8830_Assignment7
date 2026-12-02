@@ -1,0 +1,20 @@
+A4 metric calibration RMS: 0.755 px
+Refined camera matrix:
+[[786.71980854   0.         398.55729167]
+ [  0.         864.07942406 510.44879452]
+ [  0.           0.           1.        ]]
+Per-view mean reprojection errors:
+  View 1: 0.603 px (1351 points)
+  View 2: 0.578 px (1161 points)
+  View 3: 0.875 px (1216 points)
+  View 4: 0.521 px (986 points)
+Leave-one-view-out validation:
+  Holdout View 2: mean 1.240 px, median 1.043 px
+  Holdout View 3: mean 1.206 px, median 1.099 px
+  Holdout View 4: mean 0.903 px, median 0.862 px
+View 1 -> View 2 baseline: 99.29 mm
+Median depth: View 1 camera 345.01 mm; View 2 camera 381.35 mm
+Triangulation reprojection mean: View 1 0.200 px; View 2 0.181 px
+Saved validation: /mnt/data/CSC8830_Assignment7/outputs/module6_validation/a4_metric_stereo_validation.json
+Saved triangulated points: /mnt/data/CSC8830_Assignment7/outputs/module6_validation/view1_view2_triangulated_points.csv
+Saved camera poses: /mnt/data/CSC8830_Assignment7/outputs/module6_validation/metric_camera_poses.json

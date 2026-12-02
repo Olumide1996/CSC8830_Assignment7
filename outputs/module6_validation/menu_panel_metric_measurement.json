@@ -1,0 +1,147 @@
+{
+  "object": "Rectangular Grand Eats printed banner panel (grey and maroon area; food photograph excluded)",
+  "corner_order": [
+    "top_left",
+    "top_right",
+    "bottom_right",
+    "bottom_left"
+  ],
+  "view1_corners_pixels_manual": [
+    [
+      48.0,
+      584.0
+    ],
+    [
+      524.0,
+      579.0
+    ],
+    [
+      521.0,
+      750.0
+    ],
+    [
+      43.0,
+      752.0
+    ]
+  ],
+  "view2_corners_pixels_from_planar_homography": [
+    [
+      160.04791259765625,
+      537.1875
+    ],
+    [
+      571.669189453125,
+      531.1423950195312
+    ],
+    [
+      561.7468872070312,
+      670.4171752929688
+    ],
+    [
+      168.96484375,
+      671.309326171875
+    ]
+  ],
+  "view1_to_view2_homography": [
+    [
+      1.0236963619780128,
+      0.1579192386834638,
+      53.04652719295041
+    ],
+    [
+      -0.0289769539759639,
+      1.21910333898794,
+      -58.048581938334394
+    ],
+    [
+      -4.5720932348883485e-05,
+      0.0003713796724809462,
+      1.0
+    ]
+  ],
+  "matching": {
+    "good_sift_matches": 1325,
+    "ransac_inliers": 1161,
+    "on_sheet_inliers": 1161
+  },
+  "metric_triangulation": {
+    "edge_lengths_mm_top_right_bottom_left": [
+      201.2748565673828,
+      65.88179016113281,
+      197.9282684326172,
+      62.590553283691406
+    ],
+    "estimated_width_mm_average_opposite_edges": 199.6015625,
+    "estimated_height_mm_average_opposite_edges": 64.23617553710938,
+    "estimated_width_cm": 19.96015625,
+    "estimated_height_cm": 6.423617553710938,
+    "view1_depth_Z_mm_by_corner": [
+      334.06294451385247,
+      343.40155724602613,
+      337.164699913198,
+      328.54513765200153
+    ],
+    "view2_depth_Z_mm_by_corner": [
+      385.6467908205121,
+      388.9271012945047,
+      401.66995234296377,
+      398.07704384376564
+    ],
+    "view1_euclidean_camera_range_mm_by_corner": [
+      365.82625577260467,
+      348.76690975480875,
+      353.5325517777036,
+      370.48875686977027
+    ],
+    "view2_euclidean_camera_range_mm_by_corner": [
+      402.7889466074853,
+      398.3357832302929,
+      416.7902909769322,
+      420.6565595308436
+    ],
+    "triangulated_3d_points_world_mm": [
+      [
+        1.6093451976776123,
+        141.50106811523438,
+        -2.1112823486328125
+      ],
+      [
+        202.87274169921875,
+        140.8444366455078,
+        -0.06598452478647232
+      ],
+      [
+        200.15582275390625,
+        206.6666259765625,
+        -0.7502132654190063
+      ],
+      [
+        2.2517893314361572,
+        204.0873260498047,
+        -2.464376211166382
+      ]
+    ],
+    "mean_reprojection_error_view1_px": 0.46205347776412964,
+    "mean_reprojection_error_view2_px": 0.39980313181877136,
+    "max_reprojection_error_view1_px": 0.6475077867507935,
+    "max_reprojection_error_view2_px": 0.5886263251304626,
+    "baseline_between_sequential_view_positions_mm": 99.29022301490528
+  },
+  "planar_reference_cross_check": {
+    "edge_lengths_mm_top_right_bottom_left": [
+      202.45010375976562,
+      66.59517669677734,
+      199.94720458984375,
+      63.501434326171875
+    ],
+    "average_width_mm": 201.1986541748047,
+    "average_height_mm": 65.04830932617188,
+    "note": "This is a consistency check using the known A4 plane, not independent ground truth."
+  },
+  "limitations": [
+    "The two views are sequential images from one moving camera, not simultaneous images from a fixed two-camera stereo rig.",
+    "The metric scale depends on the confirmed A4 dimensions and manually selected A4 boundary corners.",
+    "The four banner corners were manually selected in View 1; dimension accuracy depends on that selection.",
+    "The planar homography transfers corner correspondences because the banner lies on the flat A4 sheet."
+  ]
+}

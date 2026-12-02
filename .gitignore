@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.streamlit/
+calibration/stereo_calibration.npz
+calibration/stereo_calibration.json
+calibration/stereo_left/*
+calibration/stereo_right/*
+data/object_pairs/*
+data/room_videos/*
+
+# Large research dataset is included in the local project bundle but should not be committed to Git.
+data/eth3d/

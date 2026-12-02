@@ -1,0 +1,38 @@
+{
+  "dataset": "ETH3D sfm_lab_room_1",
+  "frame_index": 40,
+  "timestamp_seconds": "1540991552.662504",
+  "frame_count": 263,
+  "image_size_pixels": [
+    741,
+    460
+  ],
+  "left_camera": "camera 2 (rgb2)",
+  "right_camera": "camera 1 (rgb)",
+  "baseline_magnitude_in_calibration_units": 0.08991037633500627,
+  "stereo_rectification_feature_check": {
+    "raw_pair": {
+      "feature": "SIFT",
+      "matches": 81,
+      "median_abs_vertical_error_px": 76.06913757324219,
+      "p90_abs_vertical_error_px": 77.56068420410156
+    },
+    "rectified_pair": {
+      "feature": "SIFT",
+      "matches": 57,
+      "median_abs_vertical_error_px": 0.34452104568481445,
+      "p90_abs_vertical_error_px": 1.8652008056640625
+    }
+  },
+  "stereosgbm": {
+    "num_disparities": 128,
+    "block_size": 5,
+    "valid_positive_depth_fraction": 0.701452209118113,
+    "median_depth_in_calibration_units": 1.5972869396209717,
+    "depth_p05_p95_in_calibration_units": [
+      1.0508466958999634,
+      2.662144899368286
+    ]
+  },
+  "note": "This is a processing sanity check, not independent room-dimension ground truth."
+}

@@ -1,0 +1,228 @@
+{
+  "method": "Metric planar multi-view calibration and two-view triangulation using the known A4 sheet",
+  "paper_assumption_mm": {
+    "width": 297.0,
+    "height": 210.0,
+    "orientation": "landscape"
+  },
+  "views_are_sequential": true,
+  "not_a_fixed_simultaneous_stereo_rig": true,
+  "initial_module2_camera_matrix": [
+    [
+      797.6261745912597,
+      0.0,
+      386.7266086125272
+    ],
+    [
+      0.0,
+      797.1286738396435,
+      535.0106295088366
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "refined_camera_matrix": [
+    [
+      786.7198085399817,
+      0.0,
+      398.5572916691634
+    ],
+    [
+      0.0,
+      864.079424060894,
+      510.4487945212759
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "refined_distortion_coefficients": [
+    0.16693115467164815,
+    -1.221243408932278,
+    0.004257774395728685,
+    -0.006521662973647714,
+    2.551400841934918
+  ],
+  "calibration_image_size": [
+    810,
+    1080
+  ],
+  "calibration_training_rms_px": 0.7550214190580368,
+  "per_view_reprojection": [
+    {
+      "view": 1,
+      "n": 1351,
+      "mean_px": 0.6032301783561707,
+      "median_px": 0.5673041343688965,
+      "rmse_px": 0.6622641682624817,
+      "max_px": 2.0749382972717285,
+      "camera_centre_mm": [
+        135.99698995979546,
+        142.07272471440973,
+        -342.35896207125285
+      ]
+    },
+    {
+      "view": 2,
+      "n": 1161,
+      "mean_px": 0.5775461792945862,
+      "median_px": 0.5126056671142578,
+      "rmse_px": 0.688141942024231,
+      "max_px": 2.566572666168213,
+      "camera_centre_mm": [
+        114.64526368547399,
+        51.97454543406189,
+        -378.20544393241147
+      ]
+    },
+    {
+      "view": 3,
+      "n": 1216,
+      "mean_px": 0.8750127553939819,
+      "median_px": 0.8220338225364685,
+      "rmse_px": 0.9865400195121765,
+      "max_px": 3.0534398555755615,
+      "camera_centre_mm": [
+        275.3670890610535,
+        139.55451591235897,
+        -364.9965228003172
+      ]
+    },
+    {
+      "view": 4,
+      "n": 986,
+      "mean_px": 0.521344006061554,
+      "median_px": 0.4774620234966278,
+      "rmse_px": 0.6054538488388062,
+      "max_px": 2.7584424018859863,
+      "camera_centre_mm": [
+        -24.020553363528098,
+        150.97664825864385,
+        -385.3832984698075
+      ]
+    }
+  ],
+  "leave_one_view_out_validation": [
+    {
+      "held_out_view": 2,
+      "training_views": [
+        1,
+        3,
+        4
+      ],
+      "training_calibration_rms_px": 0.6940825534684031,
+      "heldout_pose_reprojection": {
+        "n": 1161,
+        "mean_px": 1.2399710416793823,
+        "median_px": 1.0431214570999146,
+        "rmse_px": 1.4646843671798706,
+        "max_px": 3.9915077686309814
+      },
+      "estimated_fx_px": 826.4780584662869,
+      "estimated_fy_px": 902.793112126139
+    },
+    {
+      "held_out_view": 3,
+      "training_views": [
+        1,
+        2,
+        4
+      ],
+      "training_calibration_rms_px": 0.6001441928496164,
+      "heldout_pose_reprojection": {
+        "n": 1216,
+        "mean_px": 1.2057454586029053,
+        "median_px": 1.098909854888916,
+        "rmse_px": 1.330060601234436,
+        "max_px": 3.588261842727661
+      },
+      "estimated_fx_px": 773.0223167821327,
+      "estimated_fy_px": 847.5659744083746
+    },
+    {
+      "held_out_view": 4,
+      "training_views": [
+        1,
+        2,
+        3
+      ],
+      "training_calibration_rms_px": 0.7792675470701974,
+      "heldout_pose_reprojection": {
+        "n": 986,
+        "mean_px": 0.9029437303543091,
+        "median_px": 0.8616933822631836,
+        "rmse_px": 1.013540267944336,
+        "max_px": 3.6032392978668213
+      },
+      "estimated_fx_px": 745.5546488885743,
+      "estimated_fy_px": 818.6829082314681
+    }
+  ],
+  "view1_to_view2_triangulation": {
+    "relative_rotation_view1_to_view2": [
+      [
+        0.9996208992325168,
+        0.004507688904794393,
+        0.027161343087410535
+      ],
+      [
+        0.0034104618523893467,
+        0.9586371362044196,
+        -0.28461062847290586
+      ],
+      [
+        -0.02732080832493481,
+        0.2845953650896772,
+        0.9582583428292942
+      ]
+    ],
+    "relative_translation_view1_to_view2_mm": [
+      21.57951013381343,
+      80.72830295955785,
+      53.6266186702473
+    ],
+    "relative_translation_norm_mm": 99.2902230149053,
+    "good_matches": 1325,
+    "ransac_inliers": 1161,
+    "on_sheet_correspondences": 1161,
+    "camera_baseline_mm": 99.29022301490528,
+    "depth_camera1_mm": {
+      "min": 331.4217843074732,
+      "median": 345.01343283687453,
+      "mean": 344.63281647811,
+      "max": 356.5326476771216
+    },
+    "depth_camera2_mm": {
+      "min": 361.892002821883,
+      "median": 381.35245921394636,
+      "mean": 380.84569334870275,
+      "max": 402.87263071269206
+    },
+    "triangulation_reprojection_error_view1_px": {
+      "mean": 0.19999320805072784,
+      "rmse": 0.25117504596710205
+    },
+    "triangulation_reprojection_error_view2_px": {
+      "mean": 0.18116196990013123,
+      "rmse": 0.22797375917434692
+    },
+    "triangulated_points_vs_known_A4_plane": {
+      "absolute_plane_z_mm_median": 0.784378170967102,
+      "absolute_plane_z_mm_mean": 0.9299002885818481,
+      "absolute_plane_z_mm_p95": 2.357481002807617,
+      "xy_error_from_plane_mapping_mm_median": 0.2720584273338318,
+      "xy_error_from_plane_mapping_mm_p95": 0.9337561130523682
+    }
+  },
+  "caveats": [
+    "The metric scale is anchored by the assumed A4 sheet dimensions and four manually selected page corners.",
+    "The refined camera intrinsics were estimated from these four views; independent calibration data should be used for a stronger final validation if available.",
+    "The images are sequential views from one camera, not simultaneous left/right captures from a fixed stereo rig.",
+    "This diagnostic validates camera geometry and point triangulation; a separate measured object is still needed for final object-size accuracy reporting."
+  ]
+}
