@@ -207,3 +207,16 @@ The unit tests use a synthetic rectified stereo geometry to verify 3-D depth rec
 - The room application assumes a roughly rectangular room and that all eight selected corners are visible and triangulatable in one selected stereo frame.
 - A single-camera walkthrough does not provide metric stereo depth by itself. Sequential views can support metric multi-view reconstruction when camera intrinsics, relative poses, and a metric scale reference are established, but this is not the same as a fixed simultaneous stereo rig. Problem 3 still needs paired stereo video or a separately justified metric reconstruction method.
 - Record measured ground truth and errors; do not report illustrative or failed values as final results.
+
+
+## 7. Streamlit Cloud uploads
+
+The cloud version does not rely on folders from a developer's computer. Use the in-app upload controls:
+
+- **ETH3D:** upload the combined dataset ZIP. It must contain `rgb/`, `rgb2/`, `calibration.txt`, `calibration2.txt`, and `extrinsics_1_2.txt` in one folder (a parent folder inside the ZIP is acceptable).
+- **Living Room RGB-D:** upload a ZIP containing matching `colors/` and `depth/` folders.
+- **Fixed-rig stereo:** upload the stereo calibration `.npz` in the sidebar, then upload the synchronized left and right images or videos in the relevant workflow.
+
+The ZIP upload handler checks archive paths and limits extracted content to 2 GB. Streamlit Cloud's upload-size and memory limits may be lower than that application-side extraction limit; if a dataset ZIP is too large, use a smaller dataset archive or run the application locally.
+
+For deployment, `opencv-python-headless` is used instead of `opencv-python` because Streamlit Cloud is a headless Linux environment. Plotly is included for interactive 3-D point-cloud visualizations.

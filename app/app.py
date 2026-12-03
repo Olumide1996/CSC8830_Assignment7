@@ -11,14 +11,72 @@ The app requires a stereo_calibration.npz produced by src/calibrate_stereo.py.
 """
 from __future__ import annotations
 
+import hashlib
+import io
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 import cv2
 import numpy as np
 import streamlit as st
 from PIL import Image
+
+
+
+def _safe_extract_uploaded_zip(uploaded_file, session_key: str) -> Path:
+    """Extract an uploaded ZIP once per Streamlit session, rejecting unsafe paths."""
+    payload = uploaded_file.getvalue()
+    digest = hashlib.sha256(payload).hexdigest()
+    cached = st.session_state.get(session_key)
+    if cached and cached.get("digest") == digest and Path(cached.get("path", "")).is_dir():
+        return Path(cached["path"])
+
+    target = Path(tempfile.mkdtemp(prefix="csc8830_upload_")).resolve()
+    total_uncompressed = 0
+    try:
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            for info in archive.infolist():
+                member = Path(info.filename)
+                if member.is_absolute() or ".." in member.parts:
+                    raise ValueError("The ZIP contains an unsafe file path.")
+                total_uncompressed += info.file_size
+                if total_uncompressed > 2 * 1024 * 1024 * 1024:
+                    raise ValueError("The uncompressed dataset exceeds the 2 GB upload limit.")
+            archive.extractall(target)
+    except Exception:
+        import shutil
+        shutil.rmtree(target, ignore_errors=True)
+        raise
+
+    st.session_state[session_key] = {"path": str(target), "digest": digest}
+    return target
+
+
+def _find_eth3d_root(extracted_root: Path) -> Path | None:
+    """Find the folder containing the ETH3D stereo images and calibration files."""
+    candidates = [extracted_root, *[p for p in extracted_root.rglob("*") if p.is_dir()]]
+    for folder in candidates:
+        if (
+            (folder / "rgb").is_dir()
+            and (folder / "rgb2").is_dir()
+            and (folder / "calibration.txt").is_file()
+            and (folder / "calibration2.txt").is_file()
+            and (folder / "extrinsics_1_2.txt").is_file()
+        ):
+            return folder
+    return None
+
+
+def _find_rgbd_root(extracted_root: Path) -> Path | None:
+    """Find the folder containing paired colors/ and depth/ directories."""
+    candidates = [extracted_root, *[p for p in extracted_root.rglob("*") if p.is_dir()]]
+    for folder in candidates:
+        if (folder / "colors").is_dir() and (folder / "depth").is_dir():
+            return folder
+    return None
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = PROJECT_ROOT / "src"
@@ -563,12 +621,27 @@ def eth3d_object_measurement_demo():
         "the dataset's metric scale is independently confirmed."
     )
 
+    uploaded_zip = st.file_uploader(
+        "Upload the ETH3D combined dataset ZIP",
+        type=["zip"],
+        key="p1_eth3d_zip",
+        help="The ZIP must contain rgb/, rgb2/, calibration.txt, calibration2.txt, and extrinsics_1_2.txt.",
+    )
     dataset_root = PROJECT_ROOT / "data" / "eth3d" / "sfm_lab_room_1"
-    if not dataset_root.exists():
-        st.error(
-            "The ETH3D dataset folder is not present. The app expects "
-            "`data/eth3d/sfm_lab_room_1` in your project."
-        )
+    if uploaded_zip is not None:
+        try:
+            extracted = _safe_extract_uploaded_zip(uploaded_zip, "p1_eth3d_extracted")
+            found_root = _find_eth3d_root(extracted)
+            if found_root is None:
+                st.error("This ZIP does not contain the expected ETH3D stereo folders and calibration files.")
+                return
+            dataset_root = found_root
+            st.success("ETH3D dataset uploaded and its stereo files were found.")
+        except Exception as exc:
+            st.error(f"Could not extract the ETH3D ZIP: {exc}")
+            return
+    elif not dataset_root.exists():
+        st.info("Upload the combined ETH3D dataset ZIP to use this demonstration.")
         return
 
     try:
@@ -711,20 +784,27 @@ def eth3d_room_sequence_tab():
         "the output as verified room dimensions without external ground truth."
     )
 
+    uploaded_zip = st.file_uploader(
+        "Upload the ETH3D combined dataset ZIP",
+        type=["zip"],
+        key="p3_eth3d_zip",
+        help="The ZIP must contain rgb/, rgb2/, calibration.txt, calibration2.txt, and extrinsics_1_2.txt.",
+    )
     dataset_root = PROJECT_ROOT / "data" / "eth3d" / "sfm_lab_room_1"
-    if not dataset_root.exists():
-        st.info(
-            "The ETH3D images are not installed in this project folder yet. Download the "
-            "combined dataset ZIP, then extract it with the setup command below."
-        )
-        st.code(
-            'python src\\prepare_eth3d_dataset.py "C:\\path\\to\\eth3d_sfm_lab_room_1_combined.zip"',
-            language="powershell",
-        )
-        st.caption(
-            "The command creates data/eth3d/sfm_lab_room_1 with rgb, rgb2, both "
-            "calibration files, and the stereo transform."
-        )
+    if uploaded_zip is not None:
+        try:
+            extracted = _safe_extract_uploaded_zip(uploaded_zip, "p3_eth3d_extracted")
+            found_root = _find_eth3d_root(extracted)
+            if found_root is None:
+                st.error("This ZIP does not contain the expected ETH3D stereo folders and calibration files.")
+                return
+            dataset_root = found_root
+            st.success("ETH3D dataset uploaded and its stereo files were found.")
+        except Exception as exc:
+            st.error(f"Could not extract the ETH3D ZIP: {exc}")
+            return
+    elif not dataset_root.exists():
+        st.info("Upload the combined ETH3D dataset ZIP to use this demonstration.")
         return
 
     try:
@@ -1150,9 +1230,8 @@ def rgbd_living_room_tab():
     """Inspect the local Redwood/ICL-NUIM Living Room 1 RGB-D sequence."""
     st.subheader("Problem 3 — Living Room 1 RGB-D dataset")
     st.write(
-        "Load the color and clean-depth image folders stored on your computer. "
-        "This first stage checks that each color frame has a matching depth frame "
-        "and lets you inspect the raw depth values."
+        "Upload the `colors/` and `depth/` folders as two separate ZIP files. "
+        "The app checks matching filenames and lets you inspect the raw depth values."
     )
     st.info(
         "The depth image is displayed with a normalized color map for visualization. "
@@ -1160,30 +1239,53 @@ def rgbd_living_room_tab():
         "the dataset's depth scale before reporting distances in metres."
     )
 
-    default_root = (
-        r"C:\Users\olumi\Documents\GSU\Classes\Fall 2026\Advanced Computer Vision"
-        r"\Assignments\CSC8830_DatasetsLivingRoom1"
-    )
-    dataset_root_text = st.text_input(
-        "Living Room 1 dataset folder",
-        value=default_root,
-        help="Select the parent folder that contains the colors and depth folders.",
-        key="rgbd_dataset_root",
-    )
-    dataset_root = Path(dataset_root_text.strip().strip('"').strip("'"))
-    color_dir = dataset_root / "colors"
-    depth_dir = dataset_root / "depth"
-
-    if not color_dir.is_dir() or not depth_dir.is_dir():
-        st.warning(
-            "I cannot find both 'colors' and 'depth' folders at this location. "
-            "Check the folder path above."
+    upload_col1, upload_col2 = st.columns(2)
+    with upload_col1:
+        colors_zip = st.file_uploader(
+            "Upload Colors ZIP",
+            type=["zip"],
+            key="rgbd_colors_zip",
+            help="ZIP should contain the colors/ folder and its JPG/JPEG frames.",
         )
-        st.code(
-            "CSC8830_DatasetsLivingRoom1/\n"
-            "├── colors/\n"
-            "└── depth/",
-            language="text",
+    with upload_col2:
+        depth_zip = st.file_uploader(
+            "Upload Depth ZIP",
+            type=["zip"],
+            key="rgbd_depth_zip",
+            help="ZIP should contain the depth/ folder and its PNG frames.",
+        )
+
+    if colors_zip is None or depth_zip is None:
+        st.info(
+            "Upload both files to begin: colors.zip and depth.zip. "
+            "Each ZIP should contain its corresponding folder."
+        )
+        return
+
+    try:
+        colors_extracted = _safe_extract_uploaded_zip(colors_zip, "rgbd_colors_extracted")
+        depth_extracted = _safe_extract_uploaded_zip(depth_zip, "rgbd_depth_extracted")
+    except Exception as exc:
+        st.error(f"Could not extract the RGB-D ZIP files: {exc}")
+        return
+
+    def find_image_folder(root: Path, folder_name: str, extensions: tuple[str, ...]) -> Path | None:
+        candidates = [root, *[item for item in root.rglob("*") if item.is_dir()]]
+        for candidate in candidates:
+            named = candidate if candidate.name.lower() == folder_name else candidate / folder_name
+            if named.is_dir() and any(file.is_file() and file.suffix.lower() in extensions for file in named.iterdir()):
+                return named
+        # Also accept ZIPs created from inside the folder, where image files are at the ZIP root.
+        if any(file.is_file() and file.suffix.lower() in extensions for file in root.iterdir()):
+            return root
+        return None
+
+    color_dir = find_image_folder(colors_extracted, "colors", (".jpg", ".jpeg"))
+    depth_dir = find_image_folder(depth_extracted, "depth", (".png",))
+    if color_dir is None or depth_dir is None:
+        st.error(
+            "Could not find the color JPG/JPEG frames or depth PNG frames. "
+            "Check that colors.zip contains the colors folder and depth.zip contains the depth folder."
         )
         return
 
