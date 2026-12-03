@@ -186,27 +186,9 @@ The object-selection and measurement workflow was tested successfully using the 
 
 ## 6. Problem 2 — Uncalibrated Stereo Derivation
 
-Problem 2 is presented as a handwritten mathematical derivation rather than a software implementation.
-
-The derivation guide is available at:
-
-`docs/problem2_uncalibrated_stereo_handwritten_guide.md`
-
-The derivation covers:
-
-1. Camera projection and image formation.
-2. Epipolar geometry.
-3. The epipolar constraint.
-4. Fundamental matrix estimation.
-5. Essential matrix estimation.
-6. Relative camera pose recovery.
-7. Triangulation and 3D reconstruction.
-8. Metric scale recovery.
-
-An important consideration is that translation recovered from the essential matrix is known only up to scale. A known baseline or another metric reference is required to recover absolute dimensions.
-
-The handwritten derivation should be included in the final assignment report.
-
+Problem 2 is submitted as a handwritten mathematical derivation. 
+The completed handwritten derivation is included in the final 
+Assignment 7 report.
 ---
 
 ## 7. Problem 3 — Room Reconstruction and Dimension Estimation
