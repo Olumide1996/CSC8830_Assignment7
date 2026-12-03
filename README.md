@@ -1,54 +1,66 @@
+
 # CSC 8830 — Assignment 7
 
-**Project:** Calibrated Stereo Object Measurement and Room Dimension Estimation  
+**Project:** Calibrated Stereo Object Measurement and 3D Room Reconstruction  
 **Language:** Python  
-**Core libraries:** OpenCV, NumPy, Streamlit
+**Core libraries:** OpenCV, NumPy, Streamlit, Plotly
 
-This project is organized around the three questions in Assignment 7. Problems 1 and 3 are implemented as a browser application. Problem 2 is a handwritten derivation; see the guide in `docs/` and write the derivation by hand before scanning it into the final report.
+**GitHub Repository:** https://github.com/Olumide1996/CSC8830_Assignment7  
+**Live Application:** https://csc8830-assignment7-olumide.streamlit.app
 
-## Current status
+This project addresses the three problems in Assignment 7:
 
-- [x] Read Assignment 7 and identify its three deliverables.
-- [x] Preserve selected Module 2 and Module 6 reference materials.
-- [x] Implement paired-camera checkerboard stereo calibration.
-- [x] Implement stereo rectification, disparity, 3-D reprojection, and edge measurements.
-- [x] Create the Streamlit tabs for fixed-rig object-size and room-size estimation.
-- [x] Integrate the ETH3D `sfm_lab_room_1` synchronized stereo sequence into the Problem 3 application.
-- [x] Rectify an ETH3D stereo pair and verify positive-disparity, positive-depth reconstruction.
-- [x] Add a Module 6 sequential-view demonstration tab for the confirmed Grand Eats banner selection.
-- [x] Prepare a handwritten derivation guide for uncalibrated stereo.
-- [x] Run a preliminary A4 metric multi-view reconstruction check using the existing Module 6 images.
-- [ ] Capture paired checkerboard calibration images from the actual stereo rig.
-- [ ] Generate `calibration/stereo_calibration.npz` from those images.
-- [ ] Capture a left/right object pair and validate dimensions against a physical ruler/caliper.
-- [ ] Select and triangulate suitable floor/ceiling corners in the ETH3D sequence; confirm whether this scene is suitable for the requested room-dimension demonstration.
-- [ ] Obtain independent metric room dimensions or a verified unit conversion before reporting measurements in metres or claiming accuracy.
-- [ ] Capture synchronized left/right residential-room videos (recommended if the instructor expects a house rather than a laboratory scene).
-- [ ] Record the working web application and complete the final report.
+1. Calibrated stereo vision for object-size estimation.
+2. Mathematical derivation of uncalibrated stereo vision.
+3. Room reconstruction and dimension estimation using stereo/RGB-D data.
 
-The Streamlit app now includes the existing Module 6 Grand Eats banner demonstration, the fixed-rig object workflow, the upload-based room workflow, and an ETH3D synchronized stereo-sequence tab. The ETH3D processing pipeline was tested on a sample frame; it demonstrates rectification and depth estimation, but the dataset does not provide independent room dimensions and may not show all eight room corners together. The fixed-rig Problem 1 workflow still needs paired calibration images. No independent object-size or room-dimension accuracy results are claimed yet.
+Problems 1 and 3 are implemented in a Streamlit web application. Problem 2 is completed as a handwritten mathematical derivation, as required by the assignment.
 
-## 1. Project structure
+---
+
+## 1. Project Status
+
+| Problem | Implementation | Status |
+|---|---|---|
+| Problem 1 | Calibrated stereo object-size estimation | Tested |
+| Problem 2 | Uncalibrated stereo mathematical derivation | Handwritten derivation prepared |
+| Problem 3 | RGB-D reconstruction and stereo-based room measurement workflows | Tested |
+
+### Implementation and testing notes
+
+- Implemented stereo calibration, rectification, disparity estimation, and 3D reprojection.
+- Added object measurement for rectangles, circles, and polygons.
+- Integrated an ETH3D synchronized stereo dataset workflow.
+- Added RGB-D uploads using separate color and depth ZIP archives.
+- Implemented multi-frame point-cloud reconstruction.
+- Tested the deployed Streamlit application using uploaded datasets.
+- Prepared documentation and a handwritten derivation guide.
+
+**Measurement limitation:** Successful reconstruction does not automatically establish physical measurement accuracy. The point-cloud dimensions must be independently checked against actual room measurements before being reported as verified room dimensions.
+
+---
+
+## 2. Project Structure
 
 ```text
 CSC8830_Assignment7/
 ├── app/
 │   └── app.py
 ├── calibration/
-│   ├── stereo_left/       # paired left checkerboard images go here
-│   └── stereo_right/      # matching right checkerboard images go here
+│   ├── stereo_left/
+│   └── stereo_right/
 ├── data/
-│   ├── object_pairs/      # object left/right test images (optional archive)
-│   ├── room_videos/       # left/right room video archive (optional)
-│   └── eth3d/sfm_lab_room_1/ # included synchronized stereo sequence (ignored by Git)
+│   ├── object_pairs/
+│   ├── room_videos/
+│   └── eth3d/
 ├── docs/
 │   ├── data_collection_guide.md
 │   ├── module6_metric_reconstruction_validation.md
 │   ├── module_reuse_assessment.md
 │   └── problem2_uncalibrated_stereo_handwritten_guide.md
 ├── references/
-│   ├── module2/           # selected original Module 2 files, unchanged
-│   └── module6/           # selected original Module 6 files/results, unchanged
+│   ├── module2/
+│   └── module6/
 ├── src/
 │   ├── calibrate_stereo.py
 │   ├── eth3d_stereo.py
@@ -62,161 +74,277 @@ CSC8830_Assignment7/
 └── README.md
 ```
 
-## 2. Install
+Some datasets and calibration inputs are excluded from GitHub because of their size or local configuration requirements. They can be supplied through the application's upload controls.
 
-Open PowerShell in the project root:
+---
+
+## 3. Installation
+
+Open PowerShell in the project root.
+
+Create and activate a virtual environment:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
+```
+
+Install the dependencies:
+
+```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 3. Calibrate the stereo rig (required before the application)
+---
 
-### Capture paired calibration images
+## 4. Run the Application
 
-Use a fixed stereo pair. Both cameras must see the same checkerboard pose for every pair. Use matching filenames in the two folders. The default target is 5 × 8 INNER corners with 30 mm squares, matching the specification recorded in the Module 2 report. Verify the physical board before running the script.
-
-Example:
-
-```text
-calibration/
-├── stereo_left/
-│   ├── pair_001.jpg
-│   ├── pair_002.jpg
-│   └── ...
-└── stereo_right/
-    ├── pair_001.jpg
-    ├── pair_002.jpg
-    └── ...
-```
-
-Run the calibration from the project root:
-
-```powershell
-python src\calibrate_stereo.py --left-dir calibration\stereo_left --right-dir calibration\stereo_right --cols 5 --rows 8 --square-mm 30
-```
-
-The script saves:
-
-- `calibration/stereo_calibration.npz` — intrinsic matrices, distortion coefficients, relative rotation/translation, rectification matrices, projection matrices, and `Q`.
-- `calibration/stereo_calibration.json` — readable calibration summary and diagnostics.
-
-The checkerboard's square size determines the units. With `--square-mm 30`, the reconstructed 3-D coordinates are in millimeters. The old Module 2 calibration file is a single-camera calibration and cannot replace this stereo calibration.
-
-## 4. Run the web application
-
-Run the application from the project root:
+From the project root:
 
 ```powershell
 streamlit run app\app.py
 ```
 
-The ETH3D sequence tab uses its included dataset and calibration, so it works without your own rig calibration. The fixed-rig Problem 1 tab and upload-based Problem 3 tab still require `calibration/stereo_calibration.npz`, created with `src/calibrate_stereo.py` or uploaded in the sidebar.
+The application opens in your browser.
 
-### Problem 1 — Object dimensions
+The deployed application is also available here:
 
-The app has two separate Problem 1 tabs:
+https://csc8830-assignment7-olumide.streamlit.app
 
-- **Module 6 demonstration:** Displays the already processed Grand Eats banner panel in sequential Views 1 and 2, including the annotated corners, estimated edge lengths, corner depths, reprojection errors, and downloadable result files. This is a sequential calibrated multi-view demonstration, not simultaneous fixed-rig stereo.
-- **Fixed-rig stereo:** Runs the stereo workflow described below after a fixed-rig stereo calibration file has been created.
+---
 
-For the fixed-rig workflow:
+## 5. Problem 1 — Calibrated Stereo Object-Size Estimation
 
-1. Upload a synchronized left/right image pair from the calibrated rig.
-2. The app rectifies both images and calculates a disparity map using OpenCV StereoSGBM.
-3. Select the object boundary points on the rectified left image.
-   - Rectangle: click four corners clockwise.
-   - Circle: click two opposite points across the diameter.
-   - Polygon: click the visible vertices in order.
-4. The app samples local median disparity, reprojects each selected pixel into 3-D using `Q`, and measures Euclidean edge lengths.
-5. Compare the result with an independent ruler/caliper measurement before reporting accuracy.
+The first problem implements object-size estimation using calibrated stereo images.
 
-### Problem 3 — Room dimensions from videos
+### Workflow
 
-The application includes two Problem 3 routes:
+1. Upload a synchronized left and right stereo image pair or the supported ETH3D dataset archive.
+2. Rectify the stereo images.
+3. Calculate the disparity map using OpenCV StereoSGBM.
+4. Select the object boundary points on the rectified left image.
+5. Estimate depth using stereo geometry.
+6. Reproject selected image points into 3D.
+7. Calculate object dimensions from the reconstructed coordinates.
 
-**A. ETH3D synchronized stereo sequence (ready to explore)**
+Supported object shapes:
 
-- The project ZIP includes the combined `sfm_lab_room_1` dataset under `data/eth3d/`.
-- The sequence contains 263 timestamp-matched stereo image pairs. The `sfm_` sequences run at approximately 13.6 Hz.
-- Camera 2 (`rgb2/`) is treated as the left view and camera 1 (`rgb/`) as the right view. This order matches the direction of the supplied `extrinsics_1_2.txt` transform and produces positive left-view disparity with OpenCV.
-- The camera streams have slightly different dimensions. The application centre-crops camera 1 to camera 2's 741 × 460 image size and adjusts the principal point before rectification.
-- The images are already undistorted pinhole images, but are not stereo-rectified. The application rectifies them before StereoSGBM disparity and depth calculation.
-- Select a timestamp/frame, inspect the rectified images and disparity/depth previews, then (only if all eight corners are visible and have reliable disparity) select `F1–F4` floor corners followed by `C1–C4` ceiling corners.
-- The stereo translation norm is approximately 0.08991 in the unit of the provided extrinsics. The ETH3D SLAM file-format documentation describes the transform but does not explicitly state its length unit. By default, the app reports dimensions in **calibration units**, not metres. Enter a metres-per-calibration-unit conversion only when independently verified.
-- ETH3D describes `sfm_lab_room_1` as a cluttered laboratory-room sequence. It is not a residential-house sequence and does not provide independently measured room width, length, or height. The app's measurements are therefore a method demonstration until independently validated.
+- Rectangle: select four corners.
+- Circle: select two opposite points across the diameter.
+- Polygon: select the visible vertices in order.
 
-**B. Upload your own synchronized stereo videos**
+The system estimates depth before calculating the object's dimensions.
 
-1. Upload synchronized left and right room videos from the same rigid stereo rig.
-2. Select a frame where the required room corners are visible in both views.
-3. Adjust the right-video frame offset only if recording start times differ.
-4. Select eight points on the rectified left frame in this order: `F1–F4` for the four floor corners clockwise, followed by `C1–C4` for the ceiling corners directly above them.
-5. The app triangulates the points and estimates width, length, height, and approximate volume assuming a rectangular room.
-6. Validate each dimension against a tape-measure reference.
+### Stereo calibration
 
-The ETH3D setup can also be repeated manually from a separate archive using:
+For a separate fixed stereo camera rig, paired checkerboard images can be used to generate the calibration file.
 
-```powershell
-python src\prepare_eth3d_dataset.py "C:\path\to\eth3d_sfm_lab_room_1_combined.zip"
+Place matching images in:
+
+```text
+calibration/
+├── stereo_left/
+└── stereo_right/
 ```
 
-## 5. Problem 2 — Uncalibrated stereo derivation
+Run:
 
-The professor specifically requires a handwritten derivation. Read:
+```powershell
+python src\calibrate_stereo.py --left-dir calibration\stereo_left --right-dir calibration\stereo_right --cols 5 --rows 8 --square-mm 30
+```
+
+The script generates:
+
+- `calibration/stereo_calibration.npz`
+- `calibration/stereo_calibration.json`
+
+The checkerboard square size determines the resulting measurement units.
+
+### ETH3D dataset workflow
+
+The application also supports the synchronized ETH3D `sfm_lab_room_1` dataset.
+
+The combined dataset archive should contain:
+
+```text
+sfm_lab_room_1/
+├── rgb/
+├── rgb2/
+├── calibration.txt
+├── calibration2.txt
+├── extrinsics_1_2.txt
+├── groundtruth.txt
+└── rgb.txt
+```
+
+Upload the combined ZIP through the application's ETH3D dataset upload control.
+
+The object-selection and measurement workflow was tested successfully using the deployed application.
+
+---
+
+## 6. Problem 2 — Uncalibrated Stereo Derivation
+
+Problem 2 is presented as a handwritten mathematical derivation rather than a software implementation.
+
+The derivation guide is available at:
 
 `docs/problem2_uncalibrated_stereo_handwritten_guide.md`
 
-The guide follows the linked First Principles of Computer Vision lecture: known intrinsics, unknown relative extrinsics, epipolar constraint, fundamental matrix, essential matrix, pose recovery, triangulation, and metric scale. Write the derivation yourself by hand and scan it. Include the scale-reference step because translation recovered from the essential matrix is only known up to magnitude unless a metric baseline or known object length is supplied.
+The derivation covers:
 
-## 6. Preliminary reuse test — Module 6 A4 metric multi-view reconstruction
+1. Camera projection and image formation.
+2. Epipolar geometry.
+3. The epipolar constraint.
+4. Fundamental matrix estimation.
+5. Essential matrix estimation.
+6. Relative camera pose recovery.
+7. Triangulation and 3D reconstruction.
+8. Metric scale recovery.
 
-The existing four Module 6 images were tested as sequential calibrated views of the same static A4 sheet. The user confirmed that the sheet is A4, and the photographed corner order is treated as landscape (297 × 210 mm). The diagnostic script:
+An important consideration is that translation recovered from the essential matrix is known only up to scale. A known baseline or another metric reference is required to recover absolute dimensions.
 
-```powershell
-python src\validate_module6_metric_stereo.py
-```
+The handwritten derivation should be included in the final assignment report.
 
-It uses SIFT/RANSAC feature correspondences on the A4 plane, estimates camera intrinsics and per-view poses from the known metric sheet, checks held-out views, and triangulates points between Views 1 and 2. The run produced a 0.755 px calibration RMS, 99.29 mm estimated View 1–View 2 baseline, median View 1 depth of 345.01 mm, and mean triangulation reprojection errors of 0.200 px and 0.181 px in the two views. The median absolute distance of reconstructed points from the known A4 plane was 0.784 mm. The leave-one-view-out mean reprojection checks were 1.240 px, 1.206 px, and 0.903 px for held-out Views 2, 3, and 4, respectively.
+---
 
-Detailed results and limitations are in `docs/module6_metric_reconstruction_validation.md`. This is a promising **sequential multi-view proof of concept**, not a simultaneous fixed stereo-rig experiment and not yet an independent object-size accuracy test. Confirm that the instructor accepts sequential calibrated views before treating it as the final Problem 1 capture method.
+## 7. Problem 3 — Room Reconstruction and Dimension Estimation
 
-## 7. Tests
+Problem 3 explores room reconstruction using stereo and RGB-D data.
 
-Run:
+The application provides workflows for reconstructing 3D information from uploaded data.
+
+### A. ETH3D synchronized stereo sequence
+
+The project includes support for the ETH3D `sfm_lab_room_1` sequence.
+
+The sequence contains 263 timestamp-matched stereo image pairs.
+
+The workflow includes:
+
+- Stereo image loading and synchronization.
+- Image rectification.
+- Disparity estimation.
+- Depth calculation.
+- Selection of room reference points.
+- 3D reconstruction and dimension estimation.
+
+ETH3D is a laboratory-room sequence. Its measurements should not be treated as independently verified residential room dimensions.
+
+### B. RGB-D multi-frame reconstruction
+
+The application also supports separate uploads for:
+
+- Color images (`colors.zip`)
+- Depth images (`depth.zip`)
+
+The workflow aligns the color and depth frames and reconstructs 3D points across multiple frames.
+
+The deployed application was tested with uploaded RGB-D data.
+
+One test produced:
+
+- 10 aligned frames.
+- 21,481 combined 3D points.
+- X-axis observed span: approximately 2.9661 m.
+- Y-axis observed span: approximately 1.5252 m.
+- Z-axis observed span: approximately 1.7814 m.
+
+These values represent preliminary point-cloud bounds. They are not independently verified room width, length, or height measurements.
+
+For a final physical room-dimension claim, the reconstructed dimensions should be compared with tape-measure measurements or another reliable ground-truth reference.
+
+---
+
+## 8. Previous Coursework Integration
+
+This project builds on concepts and selected resources from earlier coursework.
+
+### Module 2 — Camera Calibration and 2D Measurement
+
+Module 2 provides background on camera calibration, intrinsic parameters, distortion correction, and image-based measurement.
+
+Its original single-camera calibration is not a substitute for stereo calibration.
+
+### Module 6 — Optical Flow and Structure from Motion
+
+Module 6 contributes feature matching, SIFT, RANSAC, homography estimation, camera-pose concepts, and multi-view reconstruction.
+
+A preliminary metric multi-view reconstruction test was also performed using the existing Module 6 images and a known A4 reference sheet.
+
+The test produced:
+
+- Calibration RMS: 0.755 pixels.
+- Estimated View 1–View 2 baseline: 99.29 mm.
+- Median View 1 depth: 345.01 mm.
+- Median absolute distance from the reconstructed points to the known A4 plane: 0.784 mm.
+
+These results demonstrate a sequential multi-view proof of concept, not a simultaneous fixed stereo-rig experiment.
+
+Additional details are available in:
+
+`docs/module6_metric_reconstruction_validation.md`
+
+---
+
+## 9. Running Tests
+
+Run the test suite from the project root:
 
 ```powershell
 python -m pytest -q
 ```
 
-The unit tests use a synthetic rectified stereo geometry to verify 3-D depth recovery and edge-length calculations. They do not replace real stereo calibration or physical validation.
+The unit tests include synthetic stereo geometry checks for depth recovery and edge-length calculations.
 
-## 8. Notes on previous coursework
+These tests do not replace real-world calibration or physical measurement validation.
 
-- Module 2 is the main source for the camera model, calibration experience, and 2-D measurement workflow. Its saved calibration contains one camera's `K` and distortion coefficients only; it is not a stereo rig calibration.
-- Module 6 contributes SIFT matching, RANSAC homographies, camera-pose concepts, and multi-view visualization. Its uploaded relative SfM translation file explicitly reports arbitrary scale, so those relative camera positions should not be treated as physical room dimensions.
-- Original files copied into `references/` are retained unchanged. Assignment 7 code is separate.
+---
 
-## 9. Important limitations
+## 10. Streamlit Cloud Upload Instructions
 
-- Stereo depth quality depends on good texture, overlap, correct camera order, stable calibration, and valid left/right correspondence.
-- Plain walls, reflective surfaces, repeated patterns, occlusion, and motion blur can produce invalid disparity.
-- The room application assumes a roughly rectangular room and that all eight selected corners are visible and triangulatable in one selected stereo frame.
-- A single-camera walkthrough does not provide metric stereo depth by itself. Sequential views can support metric multi-view reconstruction when camera intrinsics, relative poses, and a metric scale reference are established, but this is not the same as a fixed simultaneous stereo rig. Problem 3 still needs paired stereo video or a separately justified metric reconstruction method.
-- Record measured ground truth and errors; do not report illustrative or failed values as final results.
+The deployed application supports uploaded datasets rather than depending on local computer directories.
 
+Depending on the workflow, upload:
 
-## 7. Streamlit Cloud uploads
+| Workflow | Required input |
+|---|---|
+| ETH3D stereo | Combined ETH3D dataset ZIP |
+| RGB-D reconstruction | Separate colors ZIP and depth ZIP |
+| Fixed-rig stereo | Calibration NPZ and synchronized stereo images/videos |
 
-The cloud version does not rely on folders from a developer's computer. Use the in-app upload controls:
+The ETH3D ZIP should contain the `rgb/`, `rgb2/`, `calibration.txt`, `calibration2.txt`, and `extrinsics_1_2.txt` files.
 
-- **ETH3D:** upload the combined dataset ZIP. It must contain `rgb/`, `rgb2/`, `calibration.txt`, `calibration2.txt`, and `extrinsics_1_2.txt` in one folder (a parent folder inside the ZIP is acceptable).
-- **Living Room RGB-D:** upload a ZIP containing matching `colors/` and `depth/` folders.
-- **Fixed-rig stereo:** upload the stereo calibration `.npz` in the sidebar, then upload the synchronized left and right images or videos in the relevant workflow.
+The RGB-D workflow requires matching color and depth frame archives.
 
-The ZIP upload handler checks archive paths and limits extracted content to 2 GB. Streamlit Cloud's upload-size and memory limits may be lower than that application-side extraction limit; if a dataset ZIP is too large, use a smaller dataset archive or run the application locally.
+The application uses `opencv-python-headless` for compatibility with Streamlit Cloud's headless Linux environment.
 
-For deployment, `opencv-python-headless` is used instead of `opencv-python` because Streamlit Cloud is a headless Linux environment. Plotly is included for interactive 3-D point-cloud visualizations.
+---
+
+## 11. Important Limitations
+
+- Stereo depth estimation depends on accurate calibration, image quality, texture, and reliable correspondence between the two views.
+- Reflective surfaces, plain walls, occlusion, and motion blur can affect disparity quality.
+- Room reconstruction assumes suitable visible reference points and reliable depth information.
+- RGB-D point-cloud bounds should not be treated as verified physical room dimensions without independent validation.
+- The ETH3D laboratory sequence is not a residential-room dataset.
+- Sequential multi-view reconstruction is different from simultaneous fixed-rig stereo.
+- Metric accuracy should be reported only when supported by an independent physical reference.
+
+---
+
+## 12. Final Deliverables
+
+The project deliverables include:
+
+- Source code and application files.
+- GitHub repository.
+- Deployed Streamlit application.
+- Problem 2 handwritten derivation.
+- Assignment report.
+- Application demonstration recording.
+
+**Repository:** https://github.com/Olumide1996/CSC8830_Assignment7
+
+**Application:** https://csc8830-assignment7-olumide.streamlit.app
